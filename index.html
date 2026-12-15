@@ -306,18 +306,17 @@
   .venue .k{color:var(--red)}
   .venue-address{margin:3px 0 0;font-family:var(--print);font-weight:600;font-size:clamp(16px,3.1vw,19px);line-height:1.8;color:var(--ink)}
   .maps-btn{
-    position:relative;overflow:hidden;margin-top:14px;min-height:50px;padding:11px 30px;border-radius:999px;
-    border:1px solid rgba(243,217,126,.9);text-decoration:none;
+    position:relative;overflow:hidden;margin-top:14px;min-height:58px;min-width:min(260px,100%);padding:14px 38px;border-radius:999px;
+    border:1px solid rgba(243,217,126,.9);text-decoration:none;cursor:pointer;touch-action:manipulation;
     background:linear-gradient(140deg,#8f1016 0%,#6d0a0f 55%,#4d0408 100%);
-    color:var(--gold-pale);font-family:var(--sans);font-size:17px;font-weight:700;line-height:1.5;
-    display:inline-flex;align-items:center;gap:9px;
+    color:var(--gold-pale);font-family:var(--sans);font-size:18px;font-weight:700;line-height:1.5;letter-spacing:.02em;
+    display:inline-flex;align-items:center;justify-content:center;gap:9px;
     box-shadow:0 9px 22px rgba(122,12,18,.34),inset 0 1px 0 rgba(255,230,160,.5);
     transition:transform .25s,box-shadow .25s;
   }
   .maps-btn:hover{transform:translateY(-2px);box-shadow:0 16px 36px rgba(122,12,18,.48),inset 0 1px 0 rgba(255,230,160,.5)}
   .maps-btn:active{transform:scale(.98)}
   .maps-btn:focus-visible{outline:2px solid var(--red);outline-offset:3px}
-  .maps-btn svg{width:19px;height:19px;flex:none}
   .closing{margin-top:18px;font-style:italic;font-size:clamp(16.5px,3.1vw,19px);line-height:1.95;color:var(--ink-soft)}
 
   /* nav */
@@ -454,8 +453,8 @@
     .venue{font-size:min(5.5vw,2.7dvh,25px);line-height:1.48;white-space:nowrap}
     .venue-address{font-size:min(4.15vw,2.05dvh,16px);line-height:1.62;margin-top:1px}
     .maps-btn{
-      margin-top:8px;min-height:44px;padding:8px 24px;
-      font-size:min(4.4vw,2.25dvh,16.5px);white-space:nowrap;
+      margin-top:8px;min-height:54px;min-width:min(240px,92%);padding:12px 32px;
+      font-size:min(4.8vw,2.4dvh,18px);white-space:nowrap;
     }
     .closing{font-size:min(4vw,2dvh,15.5px);line-height:1.62;margin-top:8px}
 
@@ -642,10 +641,7 @@
           <div class="venue-card anim d5">
             <p class="venue galada"><span class="k">বধূবরণের স্থান :</span> নিজ বাসভবন</p>
             <p class="venue-address">দঃ নৈটী, গোয়াবাগান পাড়া, চণ্ডীতলা, হুগলী - ৭১২৭০২</p>
-            <a class="maps-btn" id="mapsBtn" href="https://maps.app.goo.gl/NQd1yRqscXTE6Sgv5" target="_blank" rel="noopener noreferrer">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.8"/></svg>
-              <span>পথ দেখুন</span>
-            </a>
+            <a class="maps-btn" href="https://maps.app.goo.gl/NQd1yRqscXTE6Sgv5" target="_blank" rel="noopener">📍 Location</a>
           </div>
 
           <p class="closing anim d6">আপনাদের উপস্থিতি ও আশীর্বাদই<br>নবদম্পতির পরম প্রাপ্তি।</p>
@@ -908,9 +904,15 @@
     else if (e.key === 'ArrowLeft') goTo(current - 1);
   });
 
-  var startX = null, startY = null, lastSwipeAt = 0;
+  var startX = null, startY = null;
   var area = document.getElementById('swipeArea');
   area.addEventListener('touchstart', function(e){
+    /* taps on links/buttons (e.g. 📍 Location) are never treated as swipes,
+       so nothing here can block or swallow the tap */
+    if (e.target && e.target.closest && e.target.closest('a, button')){
+      startX = startY = null;
+      return;
+    }
     startX = e.changedTouches[0].clientX;
     startY = e.changedTouches[0].clientY;
   }, { passive: true });
@@ -919,15 +921,10 @@
     var dx = e.changedTouches[0].clientX - startX;
     var dy = e.changedTouches[0].clientY - startY;
     if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.4){
-      lastSwipeAt = Date.now();
       goTo(current + (dx < 0 ? 1 : -1));
     }
     startX = startY = null;
   }, { passive: true });
-  /* a swipe that starts on the Maps button must not also open Maps */
-  document.getElementById('mapsBtn').addEventListener('click', function(e){
-    if (Date.now() - lastSwipeAt < 450) e.preventDefault();
-  });
 
   render();
   window.addEventListener('resize', fitSlide);
